@@ -47,3 +47,11 @@ export function calculateBudgetSpent(
     return next;
   }, 0);
 }
+
+
+/** Budget remaining is intentionally signed: negative values represent overspending. */
+export function calculateBudgetRemaining(limitMinor: number, spentMinor: number): number {
+  const remaining = limitMinor - spentMinor;
+  if (!Number.isSafeInteger(remaining)) throw new Error('Budget remaining exceeds safe integer range');
+  return remaining;
+}

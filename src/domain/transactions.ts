@@ -10,6 +10,9 @@ export type TransactionInput = {
   money: Money;
   occurredAt: string;
   idempotencyKey?: string;
+  merchant?: string;
+  description?: string;
+  source?: 'manual' | 'sms' | 'notification' | 'import';
 };
 
 export type TransferPair = { outgoing: TransactionInput; incoming: TransactionInput };
@@ -54,6 +57,8 @@ export function matchesTransactionSearch(input: TransactionInput, query: string)
   const localDate = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString();
   const searchable = [
     input.type,
+    input.merchant ?? '',
+    input.description ?? '',
     input.id,
     input.accountId,
     input.categoryId ?? '',

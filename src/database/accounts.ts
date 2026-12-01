@@ -14,11 +14,12 @@ export async function createAccount(db: SQLiteDatabase, input: NewAccount, now =
   if (!name) throw new Error('Account name cannot be empty');
   const openingBalanceMinor = asMinorUnits(input.openingBalanceMinor ?? 0);
   await db.runAsync(
-    'INSERT INTO accounts (id, owner_user_id, name, currency, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO accounts (id, owner_user_id, name, currency, opening_balance_minor, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
     input.id,
     input.ownerUserId,
     name,
     input.currency,
+    openingBalanceMinor,
     now,
     now,
   );

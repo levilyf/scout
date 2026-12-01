@@ -31,7 +31,9 @@ This file is the canonical record of owner decisions. Agents must update it when
 
 | D-016 | Supabase Auth Free selected for identity | Owner selected Supabase Auth Free for email/password and Google identity only. Must verify current free limits, billing requirements, Expo Android OAuth, JWT verification from Cloudflare, export/deletion, and terms before production use. Finance/social backend and data remain Cloudflare-only. |
 | D-017 | Mutual-friend relationship model | Both users must accept a friend request before they are friends. No follower/following model in the initial social product. Either user can remove or block the other; block overrides all friendship and content visibility. Friendship does not itself grant access to financial records or every post. |
-| D-018 | Purchase-first social feed | The primary Social feed is for user-authored purchase posts shared with the viewer. No automatic transaction feed, no automatic publishing, and no default disclosure of private transactions, balances, income, or spending totals. A post's exact fields and audience are explicitly selected and previewed before publishing.
+| D-018 | Purchase-first social feed | The primary Social feed contains purchase posts only, not a general transaction feed. No default disclosure of private transactions, balances, income, or spending totals. |
+| D-019 | Review-gated automatic purchase sharing | Detected purchases remain pending and private until confirmed. After confirmation, Scout may automatically publish an eligible purchase only when the user has separately enabled auto-sharing. No mandatory manual post composer; users can disable automation and exclude individual purchases/categories. The default is off until explicit opt-in. |
+| D-020 | Balance and budget are separate | Available balance is opening/account balance plus confirmed income minus confirmed expenses. A spending budget is a separate limit; remaining budget may be negative when spending exceeds the limit. Do not clamp either calculation or treat the budget as cash available.
 
 ## Open decisions
 
@@ -42,7 +44,7 @@ This file is the canonical record of owner decisions. Agents must update it when
 | O-003 | Sync protocol and conflict policy | Offline edits, multi-device behavior, deletion | Outbox interface and local sync metadata design |
 | O-004 | First transaction detection/import source | Android permissions and reliability | Manual finance flows, generic detection interface, synthetic candidates |
 | O-005 | Friend relationship semantics | **Resolved by D-017:** mutual friends only; both users accept. No follower model in initial release. | Implement mutual friend request state machine, removal, and block behavior |
-| O-006 | Financial sharing scopes | Exact fields and audience are selected per post; default is unpublished/private. Purchase posts are the primary social format. Ongoing financial sharing remains unapproved and out of scope. | Design one-off purchase composer and preview with synthetic fields; no live sharing |
+| O-006 | Financial sharing scopes | Automatic purchase sharing is governed by D-019: global opt-in, confirmed detected expenses only, mutual-friend audience, per-item/category exclusions, and revocation. No mandatory manual composer. | Design auto-share preference, category/item exclusions, audience preview, and revocation; no live publishing until backend authorization is ready |
 | O-007 | Final bottom navigation labels/order | Reference says Profile; product draft says More | Build tab shell behind a central route config; do not hardcode deep links |
 | O-008 | Age eligibility and launch jurisdictions | Legal/privacy requirements | Avoid collecting unnecessary age data; prepare compliance checklist |
 | O-009 | Social moderation operations | Required before comments/feed release | Block/report UX and threat modeling |
@@ -53,7 +55,7 @@ This file is the canonical record of owner decisions. Agents must update it when
 ## Rejected / prohibited until reconsidered
 
 - Guest/anonymous access to main app.
-- Automatic sharing of transactions or balances.
+- Automatic sharing of unreviewed transactions, balances, income, or raw financial data.
 - Friendship as blanket permission to financial data.
 - Uploading raw SMS/notification text.
 - Floating-point arithmetic for money.

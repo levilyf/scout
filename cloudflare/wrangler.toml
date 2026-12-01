@@ -1,0 +1,8 @@
+name = "scout-api"
+main = "src/index.js"
+compatibility_date = "2026-12-02"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "scout-app"
+database_id = "d47cd20f-624d-47b5-bacb-c1e5bbc94a68"

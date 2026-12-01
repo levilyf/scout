@@ -4,7 +4,7 @@
 
 ## 1. Product thesis
 
-Scout is an India-first personal finance app with a purchase-first social layer. It helps people understand and manage their money, then lets them create purchase posts and share only the exact details and audience they choose.
+Scout is an India-first personal finance app with a purchase-first social layer. It helps people understand and manage their money, detects purchases for user review, and can automatically share eligible approved purchases with mutual friends under user-controlled privacy settings.
 
 The social layer should make healthy money habits interesting without turning financial disclosure or spending pressure into the product's reward system.
 
@@ -18,9 +18,11 @@ The social layer should make healthy money habits interesting without turning fi
 - Users can find people using unique usernames.
 - Friendship is mutual: one person sends a request and the other must accept; there is no follower/following model in the initial release.
 - Friends can see only purchase posts the owner explicitly shares with them. Friendship alone grants no post or financial-data access.
-- Automatically detected expenses enter a review step and do not immediately affect confirmed totals.
-- On app open, pending detected expenses should be surfaced for review without blocking access to the rest of the app.
+- Automatically detected purchases enter a review step and do not immediately affect confirmed totals.
+- On app open, pending detected purchases should be surfaced for review without blocking access to the rest of the app.
 - The user can count/confirm a detection, edit it before confirming, or ignore it.
+- Confirming a detected purchase records it in private finance data. If the user has enabled automatic purchase sharing, the confirmed purchase is eligible for social publishing without a separate manual post.
+- Automatic sharing is a separate, revocable preference. It is off by default until the user explicitly enables it; users can exclude purchases or categories and can remove a shared post.
 - Manually entered expenses can be counted immediately because the user explicitly created them.
 - Premium, minimal, dark editorial visual direction based on the in-chat social-feed reference.
 - The user's ideas are early product input; planning must refine them rather than blindly implementing every suggestion.
@@ -80,18 +82,18 @@ Rules:
 - The precise data source (SMS, notification, manual import, provider integration, or other) is **Open**. Do not request sensitive permissions until approved.
 
 ### Social layer
-Accepted initial direction: mutual friendships and a purchase-first feed.
+Accepted initial direction: mutual friendships and an automatic, purchase-first feed.
 
 - User profile with unique username.
 - Search people by exact username.
 - Mutual friend requests: send, accept, reject, cancel, remove, block, and report. Both people must accept before they become friends; no follower/following model in the initial release.
-- Purchase posts authored by the user, with optional image and caption.
-- Optional category and exact purchase amount, each separately selected by the author.
-- Per-post audience selection and an exact preview before publishing.
-- Feed contains only purchase posts explicitly shared with the current viewer; it is not a transaction/activity feed.
+- Approved detected purchases may be automatically published when the owner enables automatic purchase sharing.
+- No mandatory manual purchase composer. The normal path is detection → review → approval → private expense record → optional automatic social publication.
+- Users control the global auto-share preference and can exclude individual purchases or categories. Each shared item is visible only to the selected audience, initially mutual friends.
+- The social feed contains eligible purchase posts only; it is not a general transaction/activity feed.
 - Reactions and comments only after safety, moderation, and authorization requirements are ready.
 
-A friend relationship never grants blanket access to private financial records or every post. Transaction confirmation and post publication remain separate actions. Ongoing financial sharing, public financial profiles, spending leaderboards, and automatic transaction posts are not part of the approved initial direction.
+A friend relationship never grants blanket access to private financial records. Approving an expense is not, by itself, consent to publish it: the separate auto-share preference must be enabled. Raw SMS/notification content, balances, income, and account identifiers are never social payloads.
 
 ## 5. App navigation and page inventory
 
@@ -212,7 +214,7 @@ A predicted recurring payment is not a confirmed transaction. Never auto-create 
 14. **Challenges**: only if designed around healthy, non-shaming behavior.
 15. **Friend comparisons**: only with mutual opt-in and carefully defined anonymization/visibility.
 
-Never publish automatically merely because a transaction was detected or confirmed. Confirmation and social sharing are separate actions.
+Never publish merely because a transaction was detected. Confirmation is required first, and automatic sharing requires the separate user-controlled auto-share preference.
 
 ### J. Notifications and inbox
 1. **Notifications inbox**: friend requests, reactions, comments, shared milestones, product alerts.

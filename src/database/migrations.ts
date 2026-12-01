@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-export const DATABASE_VERSION = 7;
+export const DATABASE_VERSION = 8;
 
 const migrations: Record<number, string[]> = {
   1: [
@@ -31,6 +31,14 @@ const migrations: Record<number, string[]> = {
   7: [
     `CREATE TABLE IF NOT EXISTS savings_goals (id TEXT PRIMARY KEY NOT NULL, owner_user_id TEXT NOT NULL, name TEXT NOT NULL, target_amount_minor INTEGER NOT NULL, saved_amount_minor INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL, target_date TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
     `CREATE INDEX IF NOT EXISTS savings_goals_owner_idx ON savings_goals(owner_user_id, created_at)`,
+  ],
+  8: [
+    `ALTER TABLE transactions ADD COLUMN merchant TEXT`,
+    `ALTER TABLE transactions ADD COLUMN description TEXT`,
+    `ALTER TABLE transactions ADD COLUMN source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual', 'sms', 'notification', 'import'))`,
+    `CREATE TABLE IF NOT EXISTS purchase_share_preferences (owner_user_id TEXT PRIMARY KEY NOT NULL, auto_share_confirmed_purchases INTEGER NOT NULL DEFAULT 0 CHECK (auto_share_confirmed_purchases IN (0, 1)), updated_at TEXT NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS purchase_share_outbox (id TEXT PRIMARY KEY NOT NULL, owner_user_id TEXT NOT NULL, transaction_id TEXT NOT NULL UNIQUE REFERENCES transactions(id), state TEXT NOT NULL DEFAULT 'awaiting_sync' CHECK (state IN ('awaiting_sync', 'published', 'cancelled', 'failed')), created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS purchase_share_outbox_owner_idx ON purchase_share_outbox(owner_user_id, state, created_at)`,
   ],
 };
 

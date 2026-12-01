@@ -132,3 +132,24 @@ Continue P3-07 Activity merchant/description persistence and search/detail wirin
 - Updated PRODUCT_SPEC, MASTER_PLAN, PRIVACY_MODEL, DECISIONS, social feed/friend profile screen specs, and EXECUTION_BACKLOG.
 - Privacy constraints retained: friendship does not grant access to transactions or all posts; each post requires explicit audience and field selection plus preview; no auto-publishing or default financial disclosure.
 - Documentation-only change. No app behavior was implemented or runtime-tested in this task.
+
+
+### 2026-12-01 — Review-gated automatic purchase sharing architecture
+- Owner clarified the intended flow: Scout detects purchases from supported message/notification sources, asks whether to count each expense, and then automatically includes approved purchases in the social experience. Users should not need to manually compose purchase posts.
+- Replaced the previous manual-post-first direction with D-019: a separate global auto-share preference is required, off by default, and users can exclude individual purchases/categories. Only confirmed detected expenses are eligible.
+- Added D-020: available balance and budget remaining are separate. Balance reflects account funds and confirmed cash flow; budget remaining is a spending limit and may go negative.
+- Added SQLite migration 8 for merchant, description, source, auto-share preference, and a minimal local share outbox. Pending review now routes through a sharing-aware transaction review function. Manual transaction descriptions are persisted.
+- Important: no Android SMS/notification ingestion, remote sync, friend audience selector, or server-side publication is implemented yet. Local outbox state is not a published social post.
+- Work is on branch `feat/automatic-purchase-review-sharing`; CI and Android runtime verification are pending.
+
+
+### 2026-12-02 — Cloudflare + Supabase backend foundation
+
+- Confirmed the Scout Supabase project is active and currently has no application tables or migrations. Supabase Auth remains the identity provider.
+- Created Cloudflare D1 database `scout-app` in APAC and applied the initial schema for profiles, settings, accounts, transactions, budgets, mutual friend requests/friendships, purchase posts, reactions, comments, blocks, and reports.
+- Deployed Cloudflare Worker `scout-api` to the account's workers.dev subdomain. Protected routes validate Supabase access tokens through the Supabase Auth user endpoint.
+- Implemented API routes for profile setup, auto-sharing preferences, account creation, confirmed/pending transaction sync, automatic purchase projection, mutual friend requests/acceptance, friend feed, and blocking.
+- Added `src/api/client.ts` and documented public app environment variables. No service-role key is exposed to the mobile client.
+- Verification: D1 schema applied and all expected application tables listed; Worker deployment accepted by Cloudflare. Authenticated end-to-end requests and mobile sync remain untested.
+- Resend account has no sending domain. Email confirmation remains enabled in Supabase; custom SMTP cannot be configured until the owner supplies a domain they control, DNS is verified, and a restricted sending credential is installed.
+- Google OAuth provider configuration, full social moderation/reaction/comment APIs, data export/deletion, rate limits, and complete local-to-cloud sync remain outstanding.

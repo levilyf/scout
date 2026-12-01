@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateBudgetSpent, getBudgetPeriodRange } from './budgetProgress';
+import { calculateBudgetRemaining, calculateBudgetSpent, getBudgetPeriodRange } from './budgetProgress';
 import { money } from './money';
 import type { TransactionInput } from './transactions';
 
@@ -58,5 +58,16 @@ describe('budget progress', () => {
       transaction('before-week', 'expense', 'confirmed', 2000, new Date(2026, 10, 22, 12).toISOString()),
     ];
     expect(calculateBudgetSpent(transactions, { currency: 'INR', period: 'weekly' }, now)).toBe(1000);
+  });
+});
+
+
+describe('calculateBudgetRemaining', () => {
+  it('keeps a positive remainder when spending is below the limit', () => {
+    expect(calculateBudgetRemaining(500000, 320000)).toBe(180000);
+  });
+
+  it('returns a negative remainder when spending exceeds the limit', () => {
+    expect(calculateBudgetRemaining(500000, 580000)).toBe(-80000);
   });
 });

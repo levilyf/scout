@@ -4,7 +4,7 @@ import { colors, radii, spacing, typography } from "../design/tokens";
 import { formatMoney } from "../domain/money";
 import type { TransactionInput } from "../domain/transactions";
 import { openDatabase } from "../database/client";
-import { listTransactions, updateTransaction } from "../database/transactions";
+import { listTransactions, reviewDetectedTransaction } from "../database/transactions";
 import { CenteredState, PrimaryButton, Screen } from "../ui/primitives";
 import { AppIcon } from "../ui/Icon";
 
@@ -16,7 +16,7 @@ export function PendingReviewScreen({ ownerUserId, onBack, onEdit }: { ownerUser
   useEffect(()=>{let active=true;void refresh().catch(()=>{if(active)setPending([]);});return()=>{active=false;};},[ownerUserId]);
   async function decide(transaction:TransactionInput,status:"confirmed"|"ignored"){
     setWorking(true);setError(null);
-    try{const db=await openDatabase();await updateTransaction(db,ownerUserId,{...transaction,status});await refresh();}
+    try{const db=await openDatabase();await reviewDetectedTransaction(db,ownerUserId,transaction,status);await refresh();}
     catch(cause){setError(cause instanceof Error?cause.message:"Could not update this transaction");}
     finally{setWorking(false);}
   }
@@ -29,11 +29,11 @@ export function PendingReviewScreen({ ownerUserId, onBack, onEdit }: { ownerUser
         <Text style={styles.title}>Transaction pending</Text>
         <View style={styles.transactionCard}>
           <View style={styles.merchantIcon}><AppIcon name="file-text" size={22} color={colors.primaryText} /></View>
-          <Text style={styles.merchant}>{transaction.categoryId??(transaction.type==="expense"?"Expense":"Income")}</Text>
+          <Text style={styles.merchant}>{transaction.merchant ?? transaction.categoryId ?? (transaction.type==="expense"?"Expense":"Income")}</Text>
           <Text style={styles.amount}>{formatMoney(transaction.money)}</Text>
           <Text style={styles.date}> {new Date(transaction.occurredAt).toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</Text>
         </View>
-        <Text style={styles.question}>Do you want to add this transaction?</Text>
+        <Text style={styles.question}>Do you want to add this expense to Scout?</Text>
         <Text style={styles.counter}>{pending.length} transaction{pending.length===1?"":"s"} waiting for your review</Text>
         {error?<Text style={styles.error}>{error}</Text>:null}
         <PrimaryButton disabled={working} onPress={()=>void decide(transaction,"confirmed")}>{working?"Saving…":"Approve"}</PrimaryButton>
