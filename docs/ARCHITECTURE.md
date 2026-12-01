@@ -222,3 +222,21 @@ Create/update ADRs before:
 - Making destructive schema changes.
 
 Until an ADR is approved, build provider-independent interfaces, local functionality, synthetic fixtures, and tests that do not lock in the decision.
+
+
+## 10. Implemented backend deployment (2026-12-02)
+
+The initial remote boundary is now implemented as follows:
+
+- Supabase Auth owns identity, email/password sessions, verification tokens, and password recovery.
+- Cloudflare Workers hosts the authenticated `scout-api` HTTP API. Each protected request validates its Supabase bearer token by calling Supabase Auth `/auth/v1/user`.
+- Cloudflare D1 (`scout-app`, APAC primary) stores remote profiles, settings, accounts, transaction projections, budgets, mutual friendships, purchase posts, reactions, comments, blocks, and reports.
+- Worker source and schema are tracked in `cloudflare/src/index.js` and `cloudflare/migrations/0001_initial.sql`.
+- The mobile API adapter is `src/api/client.ts`. Local SQLite remains the on-device source of truth; sync wiring is a separate backlog item.
+- Raw SMS/notification text is never sent to the Worker. The API accepts parsed transaction fields only.
+- Confirmed detected expenses are published as minimal purchase posts only when the owner enabled automatic sharing. Feed reads require a mutual friendship and exclude blocked relationships.
+- All amounts are integer minor units. Budget remaining can be negative and is not the same as account balance.
+
+Deployment verification: D1 schema creation and table listing succeeded; Worker upload/deployment and workers.dev enablement succeeded. End-to-end authenticated mobile calls have not yet been exercised.
+
+Email verification remains Supabase Auth-owned. Resend custom SMTP is not configured because no sender domain is registered in the connected Resend account. Do not disable email confirmation or represent delivery as production-ready until a domain is verified and SMTP credentials are configured.
