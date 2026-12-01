@@ -26,7 +26,7 @@ If two approved requirements conflict, do not silently pick one. Record the conf
 
 Scout helps people understand, organize, and improve their finances. It combines practical personal finance tools with a social layer where people can deliberately share purchases, goals, progress, and financial milestones.
 
-The primary social experience is a purchase-first feed: people share purchases they choose to show their mutual friends, with optional photos, captions, categories, and exact amounts. This is a user-authored social post, not a transaction feed. Mutual friendship requires both users to accept a request. Friendship never grants blanket access to financial records or posts; each post has its own explicit audience and field selection.
+The primary social experience is an automatic purchase-first feed. Scout detects a purchase, asks the user to confirm it, records it privately, and can publish an eligible purchase automatically when the user has separately enabled auto-sharing. There is no mandatory manual purchase-post composer. Mutual friendship requires both users to accept a request. Friendship never grants blanket access to financial records; auto-sharing is separately opt-in and users can exclude purchases/categories.
 
 The social layer must not reward overspending, shame people, or expose private financial information. Do not rank people by money spent or encourage larger purchases. Saving, budgeting, debt reduction, learning, and consistency remain valued in the finance product, but the initial Social feed is intentionally focused on purchase posts. Any future non-purchase social format requires a separate product decision.
 
@@ -54,7 +54,8 @@ The social layer must not reward overspending, shame people, or expose private f
 - Detected transactions begin pending and require user review.
 - Pending and ignored detections do not affect confirmed financial totals.
 - Manual entries may be confirmed immediately because the user created them.
-- Transaction confirmation and social sharing are separate actions.
+- Transaction confirmation and social sharing are separate permissions; an enabled auto-share preference connects them through a review-gated flow.
+- Available balance and spending budget are distinct calculations.
 - Dark, minimal, premium editorial UI based on the supplied 15-screen reference.
 - Recreate reference screens with real native components, not screenshot backgrounds.
 
@@ -76,7 +77,7 @@ The first release should prove that a user can:
 7. Export their own data.
 8. Understand and control privacy settings.
 
-Transaction detection/import and social publishing are later phases because they add permission, privacy, abuse, and data-quality risks.
+Transaction detection/import and social publishing remain staged features because they add permission, privacy, abuse, and data-quality risks. Build the review and sharing contracts before enabling a real Android source or remote publication.
 
 ## 5. Product modules
 
