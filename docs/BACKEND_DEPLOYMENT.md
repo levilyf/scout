@@ -27,7 +27,7 @@ Supabase Auth remains responsible for signup, verification tokens, recovery, and
 
 ## Current limitations
 
-- The Worker backend is deployed with the health/authentication bootstrap; the full route implementation in source is not yet deployed.
-- The mobile API adapter is available but screens and local SQLite repositories still need sync wiring.
+- The `scout-api` Worker is deployed on the account's `workers.dev` subdomain with authenticated routes for profile, sharing preferences, accounts, transaction sync, friend requests, feed reads, and blocks.
+- The mobile API adapter is available, but screens and local SQLite repositories still need sync wiring. A deployed API route is not evidence that the end-to-end mobile flow has been tested.
 - Email delivery is blocked until a sender domain is supplied and verified in Resend, and its SMTP credentials are configured in Supabase Auth.
 - Google OAuth provider credentials and redirect URLs still need owner-side setup.
