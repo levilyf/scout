@@ -60,3 +60,16 @@ describe('budget progress', () => {
     expect(calculateBudgetSpent(transactions, { currency: 'INR', period: 'weekly' }, now)).toBe(1000);
   });
 });
+
+
+describe('calculateBudgetRemaining', () => {
+  it('keeps a positive remainder when spending is below the limit', async () => {
+    const { calculateBudgetRemaining } = await import('./budgetProgress');
+    expect(calculateBudgetRemaining(500000, 320000)).toBe(180000);
+  });
+
+  it('returns a negative remainder when spending exceeds the limit', async () => {
+    const { calculateBudgetRemaining } = await import('./budgetProgress');
+    expect(calculateBudgetRemaining(500000, 580000)).toBe(-80000);
+  });
+});
