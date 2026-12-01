@@ -3,7 +3,7 @@
 **Reference position:** Row 3, column 1.  
 **Route contract:** `/social`.  
 **Tab:** Social (selected).  
-**Purpose:** A purchase-first feed of user-authored purchase posts that friends explicitly share with the viewer. This is not a transaction feed and must never mirror private transactions automatically.
+**Purpose:** A purchase-first feed of user-authored automatically shared purchase posts that friends explicitly share with the viewer. This is not a transaction feed and must never mirror private transactions automatically.
 
 ## Visual composition
 
@@ -89,3 +89,14 @@ The screenshot's post and image are a visual fixture. Do not ship fabricated rea
 - [ ] Every post and field is audience-authorized.
 - [ ] No automatic transaction publishing or hidden financial disclosure.
 - [ ] Empty/error/offline/media states verified.
+
+
+## Updated automatic purchase behavior
+
+- No plus/create-post action in the primary feed.
+- Purchase source is a detected transaction candidate, not free-form manual post content.
+- Pending and ignored detections never appear in Social.
+- Confirmed detected expenses enter the publishing outbox only if auto-sharing is enabled.
+- Manual expenses, income, transfers, balances, account data, and raw messages are never auto-shared.
+- The feed must render a server-authorized social projection, never query a friend's private transaction table.
+- If no authorized posts exist, show the empty state and friend-discovery action.
