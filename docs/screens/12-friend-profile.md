@@ -80,3 +80,8 @@ The reference illustrates `128 Posts`, `12.4K Spent`, and `₹45K Saved`. Those 
 - [ ] Mutual-friend state uses Add Friend / Requested / Accept Request / Friends; no follower model or duplicate requests.
 - [ ] Block/report and private/deleted states are safe.
 - [ ] Only viewer-authorized purchase posts are visible.
+
+
+## Automatic sharing constraints
+
+Friend profiles display only purchase projections the owner approved through transaction review and allowed through the separate auto-share preference. A mutual friendship alone grants no access. Never show private transaction history, balances, income, or unshared purchases.
