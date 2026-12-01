@@ -27,7 +27,7 @@ export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { 
   const monthly = useMemo(()=> (budgets??[]).filter(item=>item.period==='monthly'&&item.currency==='INR'),[budgets]);
   const total = monthly.reduce((sum,item)=>sum+item.amountMinor,0);
   const spent = monthly.reduce((sum,item)=>sum+calculateBudgetSpent(transactions??[],item),0);
-  const remaining = Math.max(0,total-spent);
+  const remaining = total - spent;
   const progress = total>0?Math.min(1,spent/total):0;
 
   if(!budgets||!transactions) return <Screen style={styles.screen}><BudgetsLoadingSkeleton /></Screen>;
@@ -39,7 +39,7 @@ export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { 
           <Text style={styles.summaryLabel}>Monthly Budget</Text>
           <Text style={styles.total}>{formatMoney({amountMinor:total as never,currency:'INR'})}</Text>
           <View style={styles.track}><View style={[styles.fill,{width:`${progress*100}%`}]} /></View>
-          <View style={styles.summaryFooter}><Text style={styles.remaining}>{formatMoney({amountMinor:remaining as never,currency:'INR'})} left</Text><Text style={styles.percent}>{Math.round(progress*100)}%</Text></View>
+          <View style={styles.summaryFooter}><Text style={styles.remaining}>{formatMoney({amountMinor:Math.abs(remaining) as never,currency:'INR'})} {remaining < 0 ? 'over budget' : 'left'}</Text><Text style={styles.percent}>{Math.round(progress*100)}%</Text></View>
         </View>
         <View style={styles.sectionHeader}><Text style={styles.section}>Categories</Text><Text style={styles.viewAll}>View all →</Text></View>
         <View style={styles.categoryList}>
