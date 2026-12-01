@@ -10,6 +10,9 @@ export type TransactionInput = {
   money: Money;
   occurredAt: string;
   idempotencyKey?: string;
+  merchant?: string;
+  description?: string;
+  source?: 'manual' | 'sms' | 'notification' | 'import';
 };
 
 export type TransferPair = { outgoing: TransactionInput; incoming: TransactionInput };
