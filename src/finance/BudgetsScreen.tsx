@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radii, spacing, typography } from '../design/tokens';
 import { formatMoney } from '../domain/money';
-import { calculateBudgetSpent } from '../domain/budgetProgress';
+import { calculateBudgetRemaining, calculateBudgetSpent } from '../domain/budgetProgress';
 import type { TransactionInput } from '../domain/transactions';
 import { listBudgets, type StoredBudget } from '../database/budgets';
 import { listTransactions } from '../database/transactions';
@@ -27,7 +27,7 @@ export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { 
   const monthly = useMemo(()=> (budgets??[]).filter(item=>item.period==='monthly'&&item.currency==='INR'),[budgets]);
   const total = monthly.reduce((sum,item)=>sum+item.amountMinor,0);
   const spent = monthly.reduce((sum,item)=>sum+calculateBudgetSpent(transactions??[],item),0);
-  const remaining = total - spent;
+  const remaining = calculateBudgetRemaining(total, spent);
   const progress = total>0?Math.min(1,spent/total):0;
 
   if(!budgets||!transactions) return <Screen style={styles.screen}><BudgetsLoadingSkeleton /></Screen>;
