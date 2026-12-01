@@ -39,7 +39,7 @@ export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { 
           <Text style={styles.summaryLabel}>Monthly Budget</Text>
           <Text style={styles.total}>{formatMoney({amountMinor:total as never,currency:'INR'})}</Text>
           <View style={styles.track}><View style={[styles.fill,{width:`${progress*100}%`}]} /></View>
-          <View style={styles.summaryFooter}><Text style={styles.remaining}>{formatMoney({amountMinor:Math.abs(remaining) as never,currency:'INR'})} {remaining < 0 ? 'over budget' : 'left'}</Text><Text style={styles.percent}>{Math.round(progress*100)}%</Text></View>
+          <View style={styles.summaryFooter}><Text style={styles.remaining}>{formatMoney({amountMinor:remaining as never,currency:'INR'})} {remaining < 0 ? 'over budget' : 'left'}</Text><Text style={styles.percent}>{Math.round(progress*100)}%</Text></View>
         </View>
         <View style={styles.sectionHeader}><Text style={styles.section}>Categories</Text><Text style={styles.viewAll}>View all →</Text></View>
         <View style={styles.categoryList}>
