@@ -44,7 +44,7 @@ This file is the canonical record of owner decisions. Agents must update it when
 | O-003 | Sync protocol and conflict policy | Offline edits, multi-device behavior, deletion | Outbox interface and local sync metadata design |
 | O-004 | First transaction detection/import source | Android permissions and reliability | Manual finance flows, generic detection interface, synthetic candidates |
 | O-005 | Friend relationship semantics | **Resolved by D-017:** mutual friends only; both users accept. No follower model in initial release. | Implement mutual friend request state machine, removal, and block behavior |
-| O-006 | Financial sharing scopes | Exact fields and audience are selected per post; default is unpublished/private. Purchase posts are the primary social format. Automatic purchase sharing is accepted only as described in D-019; broad ongoing financial sharing remains out of scope. | Design one-off purchase composer and preview with synthetic fields; no live sharing |
+| O-006 | Financial sharing scopes | Automatic purchase sharing is governed by D-019: global opt-in, confirmed detected expenses only, mutual-friend audience, per-item/category exclusions, and revocation. No mandatory manual composer. | Design one-off purchase composer and preview with synthetic fields; no live sharing |
 | O-007 | Final bottom navigation labels/order | Reference says Profile; product draft says More | Build tab shell behind a central route config; do not hardcode deep links |
 | O-008 | Age eligibility and launch jurisdictions | Legal/privacy requirements | Avoid collecting unnecessary age data; prepare compliance checklist |
 | O-009 | Social moderation operations | Required before comments/feed release | Block/report UX and threat modeling |
