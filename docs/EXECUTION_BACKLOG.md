@@ -66,14 +66,14 @@ Update this file after every task. Include commit/PR reference and actual test r
 - [ ] **P4-05 Sync implementation:** local-first outbox, retry, conflict handling, offline indicators, per-account isolation.
 - [ ] **P4-06 Security tests:** authorization, cross-user isolation, replay, idempotency, revocation, deletion.
 
-## Phase 5 — Transaction review (source approval required)
+## Phase 5 — Transaction detection and review
 
-- [ ] **P5-01 Source decision:** compare manual CSV import, notification access, SMS access, or other viable sources for reliability, Android restrictions, privacy, and policy. Recommend one first source.
-- [ ] **P5-02 On-device privacy design:** if any message/notification source is approved, raw content remains on device and is minimized; no raw content upload or logging.
-- [ ] **P5-03 Detection adapter and candidate model:** synthetic fixtures first; pending/confirmed/ignored lifecycle.
-- [ ] **P5-04 Review queue UI:** approve/count, edit, ignore, restore, report, duplicate handling.
-- [ ] **P5-05 Review correctness tests:** no double count, no silent approval, no pending/ignored aggregation, no automatic social sharing.
-- [ ] **P5-06 Permission education and Android integration:** only after explicit owner approval and policy/security review.
+- [ ] **P5-01 Detection source decision:** compare Android notification listener, SMS parsing, supported email/notification providers, and manual import for reliability, Play policy, permission burden, and privacy. Recommend notification parsing first only if policy and technical review support it.
+- [ ] **P5-02 On-device privacy design:** raw message/notification content stays on device, is minimized immediately, and is never uploaded/logged.
+- [~] **P5-03 Detection adapter and candidate model:** transaction merchant/description/source metadata and pending review are implemented; actual platform ingestion and duplicate fingerprints remain.
+- [~] **P5-04 Review queue:** approve, ignore, and edit baseline exists; restore, batch review, duplicate handling, and stronger source display remain.
+- [ ] **P5-05 Review correctness tests:** no double count, no silent approval, no pending/ignored aggregation, no publication before confirmation.
+- [!] **P5-06 Android permission education and ingestion:** blocked until source comparison, Android policy review, and permission UX are completed.
 
 ## Phase 6 — Social foundation and sharing
 
@@ -81,9 +81,9 @@ Update this file after every task. Include commit/PR reference and actual test r
 - [ ] **P6-02 Profile and username search:** unique username, rate limiting, privacy-aware discovery.
 - [ ] **P6-03 Friend requests:** send, accept, reject, cancel, remove, block, unblock.
 - [ ] **P6-04 Reports and moderation:** user/content reports, rate limits, content removal, operational process.
-- [~] **P6-05 Sharing model:** purchase-first posts; per-post audience and field selection, exact preview, revocation, and audit required. Friendship does not automatically grant post visibility. Ongoing financial sharing remains out of scope.
-- [ ] **P6-06 Purchase post composer:** caption and optional image; category and amount individually opt-in; explicit audience and preview required.
-- [ ] **P6-07 Purchase feed and post detail:** server-authorized purchase-post projection; never fetch private transaction records for display.
+- [~] **P6-05 Automatic sharing model:** review-gated purchase sharing, explicit global opt-in, category/item exclusions, minimal purchase projection, mutual-friend audience, revocation. Local preference/outbox foundation added; remote authorization/publication remains.
+- [!] **P6-06 Manual purchase composer:** removed from primary flow. Do not build a required manual post creation step; only reconsider optional creative posts after owner approval.
+- [ ] **P6-07 Purchase feed and post detail:** server-authorized purchase projection from the outbox; never fetch private transaction records for display.
 - [ ] **P6-08 Reactions/comments:** only after abuse prevention, blocking, reporting, and moderation controls.
 - [ ] **P6-09 Social privacy tests:** unauthorized access, revocation, friend removal, block, audience leakage, deleted content.
 
@@ -108,4 +108,4 @@ Update this file after every task. Include commit/PR reference and actual test r
 
 ## Current next task
 
-Continue **P3-07 Activity**: add non-destructive transaction merchant/description persistence, wire manual entry, edit, detail, search, and Activity labels, then rerun CI and Android validation. The repository PNG is 1212 × 1298 rather than the canonical 1434 × 1536 source, and no Android device/emulator is available; visual sign-off remains blocked.
+Continue **P3-07 Activity**: add non-destructive transaction merchant/description persistence, wire manual entry, edit, detail, search, and Activity labels, then rerun CI and Android validation. The repository PNG is 1212 × 1298 rather than the canonical 1434 × 1536 source, and no Android device/emulator is available; visual sign-off remains blocked. In parallel, complete P5 detection-source review and P6 automatic-sharing preference UI/API contract. Balance/budget semantics are D-020.
