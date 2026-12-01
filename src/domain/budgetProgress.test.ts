@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateBudgetSpent, getBudgetPeriodRange } from './budgetProgress';
+import { calculateBudgetRemaining, calculateBudgetSpent, getBudgetPeriodRange } from './budgetProgress';
 import { money } from './money';
 import type { TransactionInput } from './transactions';
 
@@ -63,13 +63,11 @@ describe('budget progress', () => {
 
 
 describe('calculateBudgetRemaining', () => {
-  it('keeps a positive remainder when spending is below the limit', async () => {
-    const { calculateBudgetRemaining } = await import('./budgetProgress');
+  it('keeps a positive remainder when spending is below the limit', () => {
     expect(calculateBudgetRemaining(500000, 320000)).toBe(180000);
   });
 
-  it('returns a negative remainder when spending exceeds the limit', async () => {
-    const { calculateBudgetRemaining } = await import('./budgetProgress');
+  it('returns a negative remainder when spending exceeds the limit', () => {
     expect(calculateBudgetRemaining(500000, 580000)).toBe(-80000);
   });
 });
