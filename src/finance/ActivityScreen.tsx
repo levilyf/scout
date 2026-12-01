@@ -57,12 +57,12 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect
         <Text style={styles.group}>{date}</Text>
         {items.map((transaction) => {
           const categoryName = categories.find((category) => category.id === transaction.categoryId)?.name;
-          const label = categoryName ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense');
+          const label = transaction.merchant ?? categoryName ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense');
           const time = new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
           const amount = `${transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}${formatMoney(transaction.money)}`;
           return <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${transaction.type}, ${time}, ${amount}`} key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
             <View style={styles.transactionIcon}><AppIcon name={transactionGlyph(transaction, categories)} size={18} color={colors.primaryText} /></View>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Open category ${categoryName ?? transaction.type}`} disabled={!transaction.categoryId} onPress={(event) => { event.stopPropagation(); if (transaction.categoryId) onCategorySelect?.(transaction.categoryId); }} style={styles.copy}><Text style={styles.name}>{label}</Text><Text style={styles.metadata}>{time}</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Open category ${categoryName ?? transaction.type}`} disabled={!transaction.categoryId} onPress={(event) => { event.stopPropagation(); if (transaction.categoryId) onCategorySelect?.(transaction.categoryId); }} style={styles.copy}><Text style={styles.name}>{label}</Text><Text style={styles.metadata}>{transaction.description ?? time}</Text></Pressable>
             <Text style={[styles.amount, transaction.type === 'income' && styles.income]}>{amount}</Text>
           </Pressable>;
         })}
