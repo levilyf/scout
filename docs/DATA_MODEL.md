@@ -24,7 +24,7 @@ Every account, category, transaction, budget, and goal record carries `owner_use
 
 - `id`, `owner_user_id`, `account_id`, `type`, `status`, `amount_minor`, `currency`
 - `category_id`, `merchant`, `description`, `occurred_at`, `note`
-- `source`, `created_at`, `updated_at`, `deleted_at`
+- `source` (`manual`, `sms`, `notification`, `import`), `created_at`, `updated_at`, `deleted_at`
 - Amount is non-negative integer minor units; type determines semantic direction.
 - Only `confirmed` transactions affect confirmed totals.
 - Pending/ignored detections never affect balances, budgets, or analytics.
@@ -59,3 +59,19 @@ Represent transfer as paired legs with shared `transfer_id`, or equivalent atomi
 ## Migration consequence
 
 Current migration has minimal account/transaction columns. Feature migrations must add fields incrementally, preserve existing rows, and include migration tests. No destructive migration without explicit approval.
+
+
+## Automatic purchase sharing
+
+- Owner-scoped preference: `auto_share_confirmed_purchases`, default false.
+- Local outbox references a confirmed expense by transaction ID; it does not contain raw source text.
+- Only detected expenses may be queued. Manual entries, income, transfers, pending, and ignored records are excluded.
+- Outbox publication requires backend authorization and the owner's current audience/visibility rules. A local queued item is not yet a published social post.
+- Turning automation off prevents future queueing. A user can cancel an item before publication and request removal after publication.
+
+## Balance and budget semantics
+
+- Available account balance = opening balance + confirmed income − confirmed expenses, per account and currency. Transfers move value between accounts and do not change a user's total net cash.
+- Budget remaining = budget limit − confirmed eligible expenses for its period/scope. It may be negative.
+- A negative budget remaining value is overspending, not proof that the user's bank/cash balance is negative. These values must never be conflated.
+- Store and calculate all values in integer minor units.
