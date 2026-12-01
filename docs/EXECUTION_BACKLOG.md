@@ -78,12 +78,12 @@ Update this file after every task. Include commit/PR reference and actual test r
 ## Phase 6 — Social foundation and sharing
 
 - [x] **P6-01 Relationship model decision:** owner selected mutual friendships only; both users must accept. No follower/following model in the initial release. Recorded as D-017. Feed direction is purchase-first, recorded as D-018.
-- [ ] **P6-02 Profile and username search:** unique username, rate limiting, privacy-aware discovery.
-- [ ] **P6-03 Friend requests:** send, accept, reject, cancel, remove, block, unblock.
+- [~] **P6-02 Profile and username search:** initial profile upsert and unique username constraint implemented in Worker/D1; discovery search, rate limiting, and privacy-aware results remain.
+- [~] **P6-03 Friend requests:** send/accept and block implemented in Worker; reject, cancel, remove, unblock, and complete friend-list APIs remain.
 - [ ] **P6-04 Reports and moderation:** user/content reports, rate limits, content removal, operational process.
 - [~] **P6-05 Automatic sharing model:** review-gated purchase sharing, explicit global opt-in, category/item exclusions, minimal purchase projection, mutual-friend audience, revocation. Local preference/outbox foundation added; remote authorization/publication remains.
 - [!] **P6-06 Manual purchase composer:** removed from primary flow. Do not build a required manual post creation step; only reconsider optional creative posts after owner approval.
-- [ ] **P6-07 Purchase feed and post detail:** server-authorized purchase projection from the outbox; never fetch private transaction records for display.
+- [~] **P6-07 Purchase feed and post detail:** initial mutual-friend feed read and confirmed-purchase projection implemented; pagination, post detail, revocation, and mobile integration remain.
 - [ ] **P6-08 Reactions/comments:** only after abuse prevention, blocking, reporting, and moderation controls.
 - [ ] **P6-09 Social privacy tests:** unauthorized access, revocation, friend removal, block, audience leakage, deleted content.
 
