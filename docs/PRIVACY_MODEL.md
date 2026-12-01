@@ -27,7 +27,9 @@ Scout handles highly sensitive financial information. Private is the default. A 
 |---|---|
 | Username and chosen profile details | Visible according to profile setting |
 | Friend relationship | Visible to the parties involved |
-| Manually authored purchase post | Unpublished/private until the author selects an audience; then visible only to authorized recipients |
+| Detected purchase awaiting review | Private and excluded from finance totals and social feeds |
+| Confirmed purchase | Private unless automatic purchase sharing is explicitly enabled |
+| Automatically shared purchase projection | Visible only to the owner's selected audience; contains only approved purchase fields |
 | Individual transaction | Private |
 | Spending category totals | Private |
 | Account balance and account identifiers | Private |
@@ -37,11 +39,12 @@ Scout handles highly sensitive financial information. Private is the default. A 
 
 ## 4. Sharing permissions
 
-- Sharing must be opt-in and clearly scoped.
-- Preview the exact content and audience before publishing.
-- One-off sharing must not enable ongoing sharing.
-- Ongoing sharing must name the data type, time range, audience, and duration or renewal behavior.
-- Users must be able to revoke access.
+- Automatic purchase sharing is a separate opt-in preference, off by default.
+- Enabling it must explain exactly which confirmed purchase fields may be shared and with which audience.
+- Users can exclude a category or an individual purchase, disable automation, and remove a published item.
+- Only confirmed expense transactions are eligible. Pending, ignored, income, and transfer records are never eligible.
+- Friendship does not automatically enable sharing; only mutual friends selected by the owner may receive purchase posts.
+- Users must be able to revoke future sharing. Already viewed or independently captured content cannot be recalled.
 - Removing a friend should stop future access to friend-only content.
 - Revocation cannot guarantee deletion of content another person has already seen or independently captured; explain this honestly.
 - Do not include balances, raw messages, account identifiers, or full transaction histories in social payloads.
@@ -49,8 +52,10 @@ Scout handles highly sensitive financial information. Private is the default. A 
 ## 5. Transaction review privacy
 
 - Automatically detected records remain pending until the user confirms them.
-- Pending/ignored records must not enter social feeds.
-- Only a confirmed record may be offered as an optional source when composing a purchase post; the user must separately select each field and audience, preview the exact post, and publish. Manual purchase posts may also be created without linking a transaction.
+- Pending/ignored records must not enter finance totals or social feeds.
+- Confirming a detected purchase records it privately. It may enter the social publishing outbox only when the separate auto-share preference is enabled.
+- Automatic social payloads are a minimal projection: merchant, amount, currency, category, purchase date, and owner-selected audience. Never include raw message/notification text, account identifiers, balances, or unrelated transaction history.
+- Users can disable auto-sharing or exclude an item/category at any time. Disabling prevents future publication; removal hides an already published item subject to honest revocation limits.
 - Never infer consent to share from consent to detect or import.
 - Avoid collecting more message/notification content than strictly needed.
 - The data source, Android permission flow, retention, and on-device parsing design remain open and must be reviewed before implementation.
