@@ -28,7 +28,7 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
         await adapter.signUp({ email: normalizeEmail(email), password, name: name.trim() });
         onVerificationRequired?.(normalizeEmail(email));
       }
-    } catch { setError('Authentication failed. Try again.'); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Authentication failed. Try again.'); }
     finally { setLoading(false); }
   }
   async function google() {
