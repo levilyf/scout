@@ -78,7 +78,7 @@ export function VerificationScreen({ adapter = testAuthAdapter, email, onBack, o
           caretHidden
           keyboardType="number-pad"
           maxLength={6}
-          onChangeText={value=>{setCode(value.replace(/\\D/g,"").slice(0,6));setError(null);}}
+          onChangeText={value=>{setCode(value.replace(/\D/g,"").slice(0,6));setError(null);}}
           returnKeyType="done"
           style={styles.codeInput}
           textContentType="oneTimeCode"
