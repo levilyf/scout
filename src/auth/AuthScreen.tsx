@@ -4,9 +4,48 @@ import { colors, radii, spacing, typography } from '../design/tokens';
 import { Field, PrimaryButton, Screen } from '../ui/primitives';
 import type { AuthAdapter, AuthSession } from './contracts';
 import { testAuthAdapter } from './testAdapter';
-import { normalizeEmail, validateEmail, validatePassword } from './validation';
+import { normalizeEmail, validateEmail, validatePassword, validateSignupPassword } from './validation';
 
 type Mode = 'login' | 'signup';
+
+function getAuthErrorMessage(cause: unknown, context: 'login' | 'signup' = 'login'): string {
+  const error = cause && typeof cause === 'object'
+    ? cause as { message?: unknown; code?: unknown; status?: unknown; statusCode?: unknown; name?: unknown }
+    : null;
+  const message = typeof error?.message === 'string' ? error.message : cause instanceof Error ? cause.message : '';
+  const code = typeof error?.code === 'string' ? error.code.toLowerCase() : '';
+  const status = Number(error?.status ?? error?.statusCode);
+  const normalized = `${code} ${message}`.toLowerCase();
+
+  // Supabase returns HTTP 422 for password-policy failures. Some clients wrap
+  // the response and expose only a generic "Authorization failed" message.
+  if (context === 'signup' && (status === 422 || /authorization failed|unprocessable entity/.test(normalized))) {
+    return 'Signup was rejected. Use a password with at least 8 characters, including an uppercase letter, lowercase letter, number and special character.';
+  }
+  if (/weak_password|password.*(contain|should|weak|at least|character)|character.*password/.test(normalized)) {
+    return 'Your password needs at least 8 characters, including an uppercase letter, lowercase letter, number and special character.';
+  }
+  if (/email_address_not_authorized/.test(normalized)) {
+    return 'Supabase is not authorised to send email to this address. Its built-in email service is restricted to project team addresses. Scout needs a verified custom SMTP sender to email other addresses.';
+  }
+  if (/over_email_send_rate_limit|email rate limit|too many requests/.test(normalized) || status === 429) {
+    return 'Too many signup attempts. Wait a few minutes before trying again.';
+  }
+  if (/user_already_exists|already registered|already been registered/.test(normalized)) {
+    return 'An account with this email already exists. Log in instead, or use password recovery.';
+  }
+  if (/invalid email|email.*invalid/.test(normalized)) {
+    return 'Enter a valid email address.';
+  }
+  if (/network request failed|failed to fetch|networkerror|timeout/.test(normalized)) {
+    return 'Could not reach Scout authentication. Check your internet connection and try again.';
+  }
+  if (/invalid_credentials/.test(normalized)) {
+    return 'Email or password is incorrect.';
+  }
+  if (message) return message;
+  return 'We could not complete authentication. Please try again.';
+}
 
 export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSuccess, onForgotPassword, onSwitchMode, onVerificationRequired }: { mode?: Mode; adapter?: AuthAdapter; onSuccess?: (session: AuthSession) => void; onForgotPassword?: () => void; onSwitchMode?: () => void; onVerificationRequired?: (email: string) => void }) {
   const [name, setName] = useState('');
@@ -18,7 +57,7 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
   async function submit() {
     if (!isLogin && !name.trim()) return setError('Enter your name');
     const emailError = validateEmail(email);
-    const passwordError = validatePassword(password);
+    const passwordError = isLogin ? validatePassword(password) : validateSignupPassword(password);
     if (emailError || passwordError) return setError(emailError ?? passwordError);
     setLoading(true); setError(null);
     try {
@@ -28,13 +67,13 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
         await adapter.signUp({ email: normalizeEmail(email), password, name: name.trim() });
         onVerificationRequired?.(normalizeEmail(email));
       }
-    } catch { setError('Authentication failed. Try again.'); }
+    } catch (cause) { setError(getAuthErrorMessage(cause, isLogin ? 'login' : 'signup')); }
     finally { setLoading(false); }
   }
   async function google() {
     setLoading(true); setError(null);
     try { onSuccess?.(await adapter.signInWithGoogle()); }
-    catch { setError('Google sign-in failed. Try again.'); }
+    catch (cause) { setError(getAuthErrorMessage(cause)); }
     finally { setLoading(false); }
   }
   return <Screen style={styles.screen}>
@@ -45,6 +84,7 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
       {!isLogin ? <Field autoCapitalize="words" autoComplete="name" label="Name" onChangeText={setName} placeholder="Your name" value={name} /> : null}
       <Field autoCapitalize="none" autoComplete="email" keyboardType="email-address" label="Email address" onChangeText={setEmail} placeholder="you@example.com" value={email} />
       <Field autoComplete={isLogin ? 'password' : 'new-password'} label="Password" onChangeText={setPassword} placeholder={isLogin ? 'Enter your password' : 'Create a password'} secureTextEntry value={password} />
+      {!isLogin ? <Text style={styles.passwordHint}>8+ characters · uppercase · lowercase · number · special character</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <PrimaryButton disabled={loading} onPress={submit}>{loading ? 'Please wait…' : isLogin ? 'Log in' : 'Sign up'}</PrimaryButton>
       <View style={styles.separator}><View style={styles.rule} /><Text style={styles.or}>or</Text><View style={styles.rule} /></View>
@@ -65,6 +105,7 @@ const styles = StyleSheet.create({
   title:{color:colors.primaryText,fontSize:24,lineHeight:30,fontWeight:'600',marginBottom:2},
   description:{color:colors.secondaryText,fontSize:14,lineHeight:20,marginBottom:18},
   error:{color:colors.danger,...typography.metadata,marginBottom:spacing.xs},
+  passwordHint:{color:colors.mutedText,...typography.metadata,marginBottom:spacing.xs},
   separator:{alignItems:'center',flexDirection:'row',gap:12,marginVertical:7},
   rule:{backgroundColor:colors.border,flex:1,height:1},
   or:{color:colors.mutedText,...typography.metadata},

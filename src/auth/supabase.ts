@@ -46,10 +46,16 @@ export function createSupabaseAuthAdapter(client: SupabaseClient): AuthAdapter {
       if (error) throw error;
       return user(data.user);
     },
-    async resendVerification() {
-      const { data } = await client.auth.getSession();
-      if (!data.session?.user.email) throw new Error('No active email session');
-      const { error } = await client.auth.resend({ type: 'signup', email: data.session.user.email });
+    async verifySignupOtp(email, token) {
+      const { data, error } = await client.auth.verifyOtp({ email, token, type: 'signup' });
+      if (error) throw error;
+      if (!data.user || !data.session) throw new Error('Email code was accepted but no session was returned');
+      const result = session(data.user, data.session.expires_at);
+      await secureSessionStore.set(result);
+      return result;
+    },
+    async resendVerification(email) {
+      const { error } = await client.auth.resend({ type: 'signup', email });
       if (error) throw error;
     },
     async requestPasswordReset(email) {

@@ -14,7 +14,8 @@ export interface AuthAdapter {
   signIn(input: { email: string; password: string }): Promise<AuthSession>;
   signInWithGoogle(): Promise<AuthSession>;
   verifyIdentity(): Promise<AuthUser>;
-  resendVerification(): Promise<void>;
+  verifySignupOtp(email: string, token: string): Promise<AuthSession>;
+  resendVerification(email: string): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
   refreshSession(): Promise<AuthSession | null>;
   signOut(): Promise<void>;
