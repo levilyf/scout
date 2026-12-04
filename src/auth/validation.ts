@@ -14,3 +14,13 @@ export function validatePassword(password: string): string | null {
   if (password.length < 8) return 'Password must be at least 8 characters';
   return null;
 }
+
+export function validateSignupPassword(password: string): string | null {
+  const basicError = validatePassword(password);
+  if (basicError) return basicError;
+  if (!/[a-z]/.test(password)) return 'Add at least one lowercase letter (a–z)';
+  if (!/[A-Z]/.test(password)) return 'Add at least one uppercase letter (A–Z)';
+  if (!/[0-9]/.test(password)) return 'Add at least one number (0–9)';
+  if (!/[^A-Za-z0-9]/.test(password)) return 'Add at least one special character (for example, ! or @)';
+  return null;
+}
