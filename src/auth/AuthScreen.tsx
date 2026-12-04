@@ -8,19 +8,27 @@ import { normalizeEmail, validateEmail, validatePassword, validateSignupPassword
 
 type Mode = 'login' | 'signup';
 
-function getAuthErrorMessage(cause: unknown): string {
-  const error = cause && typeof cause === 'object' ? cause as { message?: unknown; code?: unknown; status?: unknown } : null;
+function getAuthErrorMessage(cause: unknown, context: 'login' | 'signup' = 'login'): string {
+  const error = cause && typeof cause === 'object'
+    ? cause as { message?: unknown; code?: unknown; status?: unknown; statusCode?: unknown; name?: unknown }
+    : null;
   const message = typeof error?.message === 'string' ? error.message : cause instanceof Error ? cause.message : '';
   const code = typeof error?.code === 'string' ? error.code.toLowerCase() : '';
+  const status = Number(error?.status ?? error?.statusCode);
   const normalized = `${code} ${message}`.toLowerCase();
 
-  if (/password.*(contain|should|weak|at least)|weak_password|password.*character/.test(normalized)) {
+  // Supabase returns HTTP 422 for password-policy failures. Some clients wrap
+  // the response and expose only a generic "Authorization failed" message.
+  if (context === 'signup' && (status === 422 || /authorization failed|unprocessable entity/.test(normalized))) {
+    return 'Signup was rejected. Use a password with at least 8 characters, including an uppercase letter, lowercase letter, number and special character.';
+  }
+  if (/weak_password|password.*(contain|should|weak|at least|character)|character.*password/.test(normalized)) {
     return 'Your password needs at least 8 characters, including an uppercase letter, lowercase letter, number and special character.';
   }
   if (/email_address_not_authorized/.test(normalized)) {
     return 'Supabase is not authorised to send email to this address. Its built-in email service is restricted to project team addresses. Scout needs a verified custom SMTP sender to email other addresses.';
   }
-  if (/over_email_send_rate_limit|email rate limit|too many requests|status.*429/.test(normalized)) {
+  if (/over_email_send_rate_limit|email rate limit|too many requests/.test(normalized) || status === 429) {
     return 'Too many signup attempts. Wait a few minutes before trying again.';
   }
   if (/user_already_exists|already registered|already been registered/.test(normalized)) {
@@ -31,6 +39,9 @@ function getAuthErrorMessage(cause: unknown): string {
   }
   if (/network request failed|failed to fetch|networkerror|timeout/.test(normalized)) {
     return 'Could not reach Scout authentication. Check your internet connection and try again.';
+  }
+  if (/invalid_credentials/.test(normalized)) {
+    return 'Email or password is incorrect.';
   }
   if (message) return message;
   return 'We could not complete authentication. Please try again.';
@@ -56,7 +67,7 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
         await adapter.signUp({ email: normalizeEmail(email), password, name: name.trim() });
         onVerificationRequired?.(normalizeEmail(email));
       }
-    } catch (cause) { setError(getAuthErrorMessage(cause)); }
+    } catch (cause) { setError(getAuthErrorMessage(cause, isLogin ? 'login' : 'signup')); }
     finally { setLoading(false); }
   }
   async function google() {
