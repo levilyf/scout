@@ -21,6 +21,9 @@ export function validateSignupPassword(password: string): string | null {
   if (!/[a-z]/.test(password)) return 'Add at least one lowercase letter (a–z)';
   if (!/[A-Z]/.test(password)) return 'Add at least one uppercase letter (A–Z)';
   if (!/[0-9]/.test(password)) return 'Add at least one number (0–9)';
-  if (!/[^A-Za-z0-9]/.test(password)) return 'Add at least one special character (for example, ! or @)';
+  const allowedSpecialCharacters = "!@#$%^&*()_+-=[]{};':\"|<>?,./`~\\";
+  if (!Array.from(password).some((character) => allowedSpecialCharacters.includes(character))) {
+    return 'Add at least one special character (for example, ! or @)';
+  }
   return null;
 }
