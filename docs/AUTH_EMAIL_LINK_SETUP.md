@@ -5,13 +5,13 @@ Scout uses Supabase's built-in confirmation email. Custom SMTP is not required f
 ## Supabase dashboard
 
 1. Open Authentication → URL Configuration.
-2. Add this exact Redirect URL:
-   `scout://auth/callback`
+2. Add this Redirect URL pattern:
+   `scout://**`
 3. Save the configuration.
 4. Keep the Confirm signup email template on its default confirmation-link content. Do not replace it with an OTP token template.
 5. Keep custom SMTP disabled if using Supabase's built-in email service.
 
-The app passes `Linking.createURL('auth/callback')` as `emailRedirectTo`. The configured Expo scheme is `scout`, so the callback is `scout://auth/callback`.
+The app passes `Linking.createURL('auth/callback')` as `emailRedirectTo`. The configured Expo scheme is `scout`, so the callback is `scout://auth/callback`. The Supabase allow-list pattern `scout://**` permits this callback.
 
 ## Signup flow
 
