@@ -15,8 +15,8 @@ export const testAuthAdapter: AuthAdapter = {
   async verifyIdentity() {
     return testUser;
   },
-  async verifySignupOtp(email) {
-    return sessionFor({ ...testUser, email });
+  async completeEmailLink() {
+    return sessionFor(testUser);
   },
   async resendVerification() {},
   async requestPasswordReset() {},
