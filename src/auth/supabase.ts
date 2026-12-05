@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type Session, type SupabaseClient, type User } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import * as SecureStore from 'expo-secure-store';
@@ -58,12 +58,14 @@ export function createSupabaseAuthAdapter(client: SupabaseClient): AuthAdapter {
       const callback = new URL(callbackUrl);
       const fragment = new URLSearchParams(callback.hash.replace(/^#/, ''));
       const code = callback.searchParams.get('code');
-      let data: { user: typeof client.auth.getUser extends (...args: never[]) => never ? never : any; session: any };
+      let authUser: User;
+      let authSession: Session;
       if (code) {
         const exchanged = await client.auth.exchangeCodeForSession(code);
         if (exchanged.error) throw exchanged.error;
         if (!exchanged.data.user || !exchanged.data.session) throw new Error('Confirmation link did not return an authenticated session');
-        data = { user: exchanged.data.user, session: exchanged.data.session };
+        authUser = exchanged.data.user;
+        authSession = exchanged.data.session;
       } else {
         const access_token = fragment.get('access_token') ?? callback.searchParams.get('access_token');
         const refresh_token = fragment.get('refresh_token') ?? callback.searchParams.get('refresh_token');
@@ -74,10 +76,11 @@ export function createSupabaseAuthAdapter(client: SupabaseClient): AuthAdapter {
         const restored = await client.auth.setSession({ access_token, refresh_token });
         if (restored.error) throw restored.error;
         if (!restored.data.user || !restored.data.session) throw new Error('Email confirmation did not return an authenticated session');
-        data = { user: restored.data.user, session: restored.data.session };
+        authUser = restored.data.user;
+        authSession = restored.data.session;
       }
-      if (!data.user.email_confirmed_at) throw new Error('Email confirmation has not been completed yet. Open the latest confirmation link.');
-      const result = session(data.user, data.session.expires_at);
+      if (!authUser.email_confirmed_at) throw new Error('Email confirmation has not been completed yet. Open the latest confirmation link.');
+      const result = session(authUser, authSession.expires_at);
       await secureSessionStore.set(result);
       return result;
     },
