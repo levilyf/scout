@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import * as Linking from "expo-linking";
-import { colors, radii, spacing, typography } from "../design/tokens";
+import { colors, spacing, typography } from "../design/tokens";
 import { Field, PrimaryButton, Screen } from "../ui/primitives";
 import type { AuthAdapter } from "./contracts";
 import { testAuthAdapter } from "./testAdapter";
