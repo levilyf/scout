@@ -82,7 +82,7 @@ export default function App() {
     }).finally(() => setLoading(false));
   }, [manager]);
   useEffect(() => {
-    if (!supabaseAuthAdapter) return;
+    if (!supabaseAuthAdapter || loading) return;
     let active = true;
     const handleCallback = async (url: string | null) => {
       if (!url || !url.includes('auth/callback')) return;
@@ -101,7 +101,7 @@ export default function App() {
     void Linking.getInitialURL().then(handleCallback);
     const subscription = Linking.addEventListener('url', ({ url }) => { void handleCallback(url); });
     return () => { active = false; subscription.remove(); };
-  }, [manager]);
+  }, [manager, loading]);
   const route = guardRoute(session, loading);
 
   return (
