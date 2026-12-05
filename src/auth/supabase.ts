@@ -111,7 +111,7 @@ export function createSupabaseAuthAdapter(client: SupabaseClient): AuthAdapter {
   };
 }
 
-export const supabaseClient = url && key ? createClient(url, key, { auth: { storage: secureAuthStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'implicit' } }) : null;
+export const supabaseClient = url && key ? createClient(url, key, { auth: { storage: secureAuthStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce' } }) : null;
 export const supabaseAuthAdapter = supabaseClient ? createSupabaseAuthAdapter(supabaseClient) : null;
 
 function user(value: { id: string; email?: string | null; email_confirmed_at?: string | null }): AuthUser {
